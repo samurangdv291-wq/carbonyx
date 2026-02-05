@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Carbonix | Energia por Setor</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root {
+      --bg: #0a0f14;
+      --bg-2: #0f1720;
+      --panel: #131c26;
+      --text: #e6edf3;
+      --muted: #9fb0c3;
+      --accent: #12f7a4;
+      --accent-2: #00c7ff;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Source Sans 3", system-ui, sans-serif;
+      color: var(--text);
+      background: radial-gradient(1200px 600px at 10% -10%, rgba(18, 247, 164, 0.08), transparent),
+                  radial-gradient(900px 500px at 90% 10%, rgba(0, 199, 255, 0.08), transparent),
+                  linear-gradient(180deg, var(--bg), var(--bg-2));
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 28px;
+      background: rgba(10, 15, 20, 0.8);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(18, 247, 164, 0.2);
+    }
+
+    .brand {
+      font-family: "Space Grotesk", sans-serif;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      font-size: 20px;
+      color: var(--accent);
+    }
+
+    .nav {
+      display: flex;
+      gap: 18px;
+      flex-wrap: wrap;
+      font-weight: 600;
+    }
+
+    .nav a {
+      color: var(--muted);
+      text-decoration: none;
+      padding: 6px 10px;
+      border-radius: 999px;
+      transition: 0.2s ease;
+    }
+
+    .nav a:hover,
+    .nav a.active {
+      color: var(--text);
+      background: rgba(18, 247, 164, 0.15);
+      box-shadow: 0 0 20px rgba(18, 247, 164, 0.2);
+    }
+
+    .page {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 28px;
+      display: grid;
+      gap: 20px;
+    }
+
+    .header-card {
+      background: linear-gradient(135deg, rgba(18, 247, 164, 0.1), rgba(0, 199, 255, 0.1));
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 18px;
+      padding: 20px;
+      display: grid;
+      gap: 8px;
+    }
+
+    .header-card h1 {
+      margin: 0;
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 28px;
+    }
+
+    .header-card p { margin: 0; color: var(--muted); }
+
+    .card {
+      background: var(--panel);
+      padding: 20px;
+      border-radius: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .stat {
+      background: #16222f;
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .stat strong { color: var(--text); }
+
+    @media (max-width: 720px) {
+      .topbar { flex-direction: column; align-items: flex-start; gap: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">CARBONIX</div>
+    <nav class="nav">
+      <a href="index.html">Dashboard</a>
+      <a href="mapa.html">Mapa</a>
+      <a href="rotas.html">Rotas</a>
+      <a class="active" href="energia.html">Energia</a>
+      <a href="caminhoes.html">Caminhoes</a>
+    </nav>
+  </header>
+
+  <main class="page">
+    <section class="header-card">
+      <h1>Consumo de energia por setor</h1>
+      <p>Detalhamento do gasto por area com comparacao de eficiencia e oportunidades de reducao.</p>
+    </section>
+
+    <section class="card">
+      <canvas id="energyChart" height="160"></canvas>
+    </section>
+
+    <section class="stats">
+      <div class="stat"><strong>Meta mensal:</strong> 1.8 MWh</div>
+      <div class="stat"><strong>Economia atual:</strong> 12%</div>
+      <div class="stat"><strong>Setor critico:</strong> Maquinas</div>
+    </section>
+  </main>
+
+  <script>
+    new Chart(document.getElementById("energyChart"), {
+      type: "bar",
+      data: {
+        labels: ["Ar condicionado", "Iluminacao", "Maquinas", "TI"],
+        datasets: [{
+          label: "Consumo (kWh)",
+          data: [320, 120, 450, 210],
+          backgroundColor: ["#12f7a4", "#00c7ff", "#ffb703", "#ff6b6b"]
+        }]
+      },
+      options: {
+        plugins: { legend: { labels: { color: "#e6edf3" } } },
+        scales: {
+          x: { ticks: { color: "#9fb0c3" } },
+          y: { ticks: { color: "#9fb0c3" } }
+        }
+      }
+    });
+  </script>
+</body>
+</html>

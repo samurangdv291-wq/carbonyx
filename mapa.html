@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Carbonix | Mapa de Frota</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+  <style>
+    :root {
+      --bg: #0a0f14;
+      --bg-2: #0f1720;
+      --panel: #131c26;
+      --text: #e6edf3;
+      --muted: #9fb0c3;
+      --accent: #12f7a4;
+      --accent-2: #00c7ff;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Source Sans 3", system-ui, sans-serif;
+      color: var(--text);
+      background: radial-gradient(1200px 600px at 10% -10%, rgba(18, 247, 164, 0.08), transparent),
+                  radial-gradient(900px 500px at 90% 10%, rgba(0, 199, 255, 0.08), transparent),
+                  linear-gradient(180deg, var(--bg), var(--bg-2));
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 28px;
+      background: rgba(10, 15, 20, 0.8);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(18, 247, 164, 0.2);
+    }
+
+    .brand {
+      font-family: "Space Grotesk", sans-serif;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      font-size: 20px;
+      color: var(--accent);
+    }
+
+    .nav {
+      display: flex;
+      gap: 18px;
+      flex-wrap: wrap;
+      font-weight: 600;
+    }
+
+    .nav a {
+      color: var(--muted);
+      text-decoration: none;
+      padding: 6px 10px;
+      border-radius: 999px;
+      transition: 0.2s ease;
+    }
+
+    .nav a:hover,
+    .nav a.active {
+      color: var(--text);
+      background: rgba(18, 247, 164, 0.15);
+      box-shadow: 0 0 20px rgba(18, 247, 164, 0.2);
+    }
+
+    .page {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 28px;
+      display: grid;
+      gap: 20px;
+    }
+
+    .header-card {
+      background: linear-gradient(135deg, rgba(18, 247, 164, 0.1), rgba(0, 199, 255, 0.1));
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 18px;
+      padding: 20px;
+      display: grid;
+      gap: 8px;
+    }
+
+    .header-card h1 {
+      margin: 0;
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 28px;
+    }
+
+    .header-card p { margin: 0; color: var(--muted); }
+
+    .map-wrap {
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+      background: var(--panel);
+    }
+
+    #map { height: 70vh; width: 100%; }
+
+    .leaflet-popup-content-wrapper {
+      background: #101821;
+      color: var(--text);
+      border-radius: 12px;
+    }
+
+    .legend {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+
+    .legend-card {
+      background: var(--panel);
+      border-radius: 14px;
+      padding: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .legend-card strong { color: var(--text); }
+
+    @media (max-width: 720px) {
+      .topbar { flex-direction: column; align-items: flex-start; gap: 12px; }
+      #map { height: 60vh; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">CARBONIX</div>
+    <nav class="nav">
+      <a href="index.html">Dashboard</a>
+      <a class="active" href="mapa.html">Mapa</a>
+      <a href="rotas.html">Rotas</a>
+      <a href="energia.html">Energia</a>
+      <a href="caminhoes.html">Caminhoes</a>
+    </nav>
+  </header>
+
+  <main class="page">
+    <section class="header-card">
+      <h1>Mapa de frota em tempo real</h1>
+      <p>Visualize rotas ativas, comparacao de trajetos e status dos veiculos em movimento.</p>
+    </section>
+
+    <section class="map-wrap">
+      <div id="map"></div>
+    </section>
+
+    <section class="legend">
+      <div class="legend-card"><strong>Rota curta</strong><br>Prioriza tempo e distancia.</div>
+      <div class="legend-card"><strong>Rota ecologica</strong><br>Prioriza reducao de emissao.</div>
+      <div class="legend-card"><strong>Alertas</strong><br>Veiculos com consumo fora do padrao.</div>
+    </section>
+  </main>
+
+  <script>
+    const map = L.map("map").setView([-23.55, -46.63], 12);
+
+    L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", {
+      attribution: "Carbonix"
+    }).addTo(map);
+
+    const rota1 = [
+      [-23.55, -46.63],
+      [-23.56, -46.64],
+      [-23.57, -46.65],
+      [-23.58, -46.66]
+    ];
+
+    const rota2 = [
+      [-23.54, -46.62],
+      [-23.53, -46.61],
+      [-23.52, -46.60],
+      [-23.51, -46.59]
+    ];
+
+    L.polyline(rota1, { color: "#ffb703", weight: 4 }).addTo(map);
+    L.polyline(rota2, { color: "#00c7ff", weight: 4 }).addTo(map);
+
+    const iconCombustao = L.icon({
+      iconUrl: "https://cdn-icons-png.flaticon.com/512/743/743131.png",
+      iconSize: [30, 30]
+    });
+
+    const iconEletrico = L.icon({
+      iconUrl: "https://cdn-icons-png.flaticon.com/512/2972/2972185.png",
+      iconSize: [30, 30]
+    });
+
+    const truck1 = L.marker(rota1[0], { icon: iconCombustao }).addTo(map);
+    const truck2 = L.marker(rota2[0], { icon: iconEletrico }).addTo(map);
+
+    let i1 = 0;
+    let i2 = 0;
+
+    function moverCaminhoes() {
+      i1 = (i1 + 1) % rota1.length;
+      i2 = (i2 + 1) % rota2.length;
+
+      truck1.setLatLng(rota1[i1]);
+      truck2.setLatLng(rota2[i2]);
+
+      truck1.bindPopup(
+        "CX-201<br>Tipo: Combustao<br>Consumo: " +
+          (Math.random() * 5 + 25).toFixed(1) +
+          " L/h<br>Emissao: " +
+          (Math.random() * 40 + 80).toFixed(0) +
+          " kg CO2<br>Rota curta ativa"
+      );
+
+      truck2.bindPopup(
+        "CX-305<br>Tipo: Eletrico<br>Consumo: " +
+          (Math.random() * 50 + 150).toFixed(0) +
+          " kWh<br>Emissao indireta baixa<br>Rota ecologica ativa"
+      );
+    }
+
+    setInterval(moverCaminhoes, 2000);
+  </script>
+</body>
+</html>

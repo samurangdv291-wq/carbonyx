@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Carbonix | Rotas Inteligentes</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0a0f14;
+      --bg-2: #0f1720;
+      --panel: #131c26;
+      --text: #e6edf3;
+      --muted: #9fb0c3;
+      --accent: #12f7a4;
+      --accent-2: #00c7ff;
+      --warning: #ffb703;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Source Sans 3", system-ui, sans-serif;
+      color: var(--text);
+      background: radial-gradient(1200px 600px at 10% -10%, rgba(18, 247, 164, 0.08), transparent),
+                  radial-gradient(900px 500px at 90% 10%, rgba(0, 199, 255, 0.08), transparent),
+                  linear-gradient(180deg, var(--bg), var(--bg-2));
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 28px;
+      background: rgba(10, 15, 20, 0.8);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(18, 247, 164, 0.2);
+    }
+
+    .brand {
+      font-family: "Space Grotesk", sans-serif;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      font-size: 20px;
+      color: var(--accent);
+    }
+
+    .nav {
+      display: flex;
+      gap: 18px;
+      flex-wrap: wrap;
+      font-weight: 600;
+    }
+
+    .nav a {
+      color: var(--muted);
+      text-decoration: none;
+      padding: 6px 10px;
+      border-radius: 999px;
+      transition: 0.2s ease;
+    }
+
+    .nav a:hover,
+    .nav a.active {
+      color: var(--text);
+      background: rgba(18, 247, 164, 0.15);
+      box-shadow: 0 0 20px rgba(18, 247, 164, 0.2);
+    }
+
+    .page {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 28px;
+      display: grid;
+      gap: 20px;
+    }
+
+    .header-card {
+      background: linear-gradient(135deg, rgba(18, 247, 164, 0.1), rgba(0, 199, 255, 0.1));
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 18px;
+      padding: 20px;
+      display: grid;
+      gap: 8px;
+    }
+
+    .header-card h1 {
+      margin: 0;
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 28px;
+    }
+
+    .header-card p { margin: 0; color: var(--muted); }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 20px;
+    }
+
+    .card {
+      background: var(--panel);
+      padding: 18px;
+      border-radius: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+    }
+
+    .card h2 {
+      margin: 0 0 12px 0;
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 18px;
+      color: var(--accent);
+    }
+
+    .tag {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: rgba(255, 183, 3, 0.15);
+      color: var(--warning);
+    }
+
+    .metrics {
+      display: grid;
+      gap: 6px;
+      color: var(--muted);
+    }
+
+    .metrics strong { color: var(--text); }
+
+    @media (max-width: 720px) {
+      .topbar { flex-direction: column; align-items: flex-start; gap: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">CARBONIX</div>
+    <nav class="nav">
+      <a href="index.html">Dashboard</a>
+      <a href="mapa.html">Mapa</a>
+      <a class="active" href="rotas.html">Rotas</a>
+      <a href="energia.html">Energia</a>
+      <a href="caminhoes.html">Caminhoes</a>
+    </nav>
+  </header>
+
+  <main class="page">
+    <section class="header-card">
+      <h1>Rotas inteligentes</h1>
+      <p>Comparacao entre rotas mais curtas e ecologicas com impacto direto em tempo e emissao.</p>
+    </section>
+
+    <section class="grid">
+      <article class="card">
+        <h2>CX-201</h2>
+        <span class="tag">Rota curta ativa</span>
+        <div class="metrics">
+          <div>Rota mais curta: <strong>18 km</strong></div>
+          <div>Rota ecologica: <strong>21 km</strong></div>
+          <div>Tempo estimado: <strong>26 min</strong></div>
+          <div>Economia de CO2: <strong>14%</strong></div>
+        </div>
+      </article>
+
+      <article class="card">
+        <h2>CX-305</h2>
+        <span class="tag">Rota ecologica ativa</span>
+        <div class="metrics">
+          <div>Rota mais curta: <strong>12 km</strong></div>
+          <div>Rota ecologica: <strong>13 km</strong></div>
+          <div>Tempo estimado: <strong>19 min</strong></div>
+          <div>Economia de CO2: <strong>22%</strong></div>
+        </div>
+      </article>
+
+      <article class="card">
+        <h2>CX-118</h2>
+        <span class="tag">Rota curta ativa</span>
+        <div class="metrics">
+          <div>Rota mais curta: <strong>22 km</strong></div>
+          <div>Rota ecologica: <strong>26 km</strong></div>
+          <div>Tempo estimado: <strong>31 min</strong></div>
+          <div>Economia de CO2: <strong>11%</strong></div>
+        </div>
+      </article>
+    </section>
+  </main>
+</body>
+</html>

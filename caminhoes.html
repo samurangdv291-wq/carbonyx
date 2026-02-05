@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Carbonix | Caminhoes</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0a0f14;
+      --bg-2: #0f1720;
+      --panel: #131c26;
+      --text: #e6edf3;
+      --muted: #9fb0c3;
+      --accent: #12f7a4;
+      --accent-2: #00c7ff;
+      --warning: #ffb703;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Source Sans 3", system-ui, sans-serif;
+      color: var(--text);
+      background: radial-gradient(1200px 600px at 10% -10%, rgba(18, 247, 164, 0.08), transparent),
+                  radial-gradient(900px 500px at 90% 10%, rgba(0, 199, 255, 0.08), transparent),
+                  linear-gradient(180deg, var(--bg), var(--bg-2));
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 28px;
+      background: rgba(10, 15, 20, 0.8);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(18, 247, 164, 0.2);
+    }
+
+    .brand {
+      font-family: "Space Grotesk", sans-serif;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      font-size: 20px;
+      color: var(--accent);
+    }
+
+    .nav {
+      display: flex;
+      gap: 18px;
+      flex-wrap: wrap;
+      font-weight: 600;
+    }
+
+    .nav a {
+      color: var(--muted);
+      text-decoration: none;
+      padding: 6px 10px;
+      border-radius: 999px;
+      transition: 0.2s ease;
+    }
+
+    .nav a:hover,
+    .nav a.active {
+      color: var(--text);
+      background: rgba(18, 247, 164, 0.15);
+      box-shadow: 0 0 20px rgba(18, 247, 164, 0.2);
+    }
+
+    .page {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 28px;
+      display: grid;
+      gap: 20px;
+    }
+
+    .header-card {
+      background: linear-gradient(135deg, rgba(18, 247, 164, 0.1), rgba(0, 199, 255, 0.1));
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 18px;
+      padding: 20px;
+      display: grid;
+      gap: 8px;
+    }
+
+    .header-card h1 {
+      margin: 0;
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 28px;
+    }
+
+    .header-card p { margin: 0; color: var(--muted); }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 20px;
+    }
+
+    .card {
+      background: var(--panel);
+      padding: 18px;
+      border-radius: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+    }
+
+    .card h2 {
+      margin: 0 0 10px 0;
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 18px;
+      color: var(--accent);
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .eletrico { background: rgba(0, 199, 255, 0.15); color: var(--accent-2); }
+    .combustao { background: rgba(255, 183, 3, 0.15); color: var(--warning); }
+
+    .status {
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .meta {
+      color: var(--muted);
+      display: grid;
+      gap: 6px;
+    }
+
+    @media (max-width: 720px) {
+      .topbar { flex-direction: column; align-items: flex-start; gap: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">CARBONIX</div>
+    <nav class="nav">
+      <a href="index.html">Dashboard</a>
+      <a href="mapa.html">Mapa</a>
+      <a href="rotas.html">Rotas</a>
+      <a href="energia.html">Energia</a>
+      <a class="active" href="caminhoes.html">Caminhoes</a>
+    </nav>
+  </header>
+
+  <main class="page">
+    <section class="header-card">
+      <h1>Gestao de caminhoes</h1>
+      <p>Status operacional, consumo medio e janela ideal para carga e descarga.</p>
+    </section>
+
+    <section class="grid" id="trucks"></section>
+  </main>
+
+  <script>
+    const trucks = [
+      { id: "CX-201", tipo: "combustao" },
+      { id: "CX-305", tipo: "eletrico" },
+      { id: "CX-118", tipo: "combustao" },
+      { id: "CX-450", tipo: "eletrico" }
+    ];
+
+    function gerarDados(tipo) {
+      const consumo = tipo === "combustao"
+        ? (Math.random() * 5 + 25).toFixed(1) + " L/h"
+        : (Math.random() * 50 + 150).toFixed(0) + " kWh";
+      const emissao = tipo === "combustao"
+        ? (Math.random() * 40 + 80).toFixed(0) + " kg CO2"
+        : (Math.random() * 5 + 10).toFixed(0) + " kg CO2 (indireto)";
+      const status = Math.random() > 0.5 ? "Em rota" : "Carregando";
+      const horario = ["08:00", "10:00", "14:00", "18:00"][Math.floor(Math.random() * 4)];
+      return { consumo, emissao, status, horario };
+    }
+
+    const container = document.getElementById("trucks");
+
+    trucks.forEach((t) => {
+      const d = gerarDados(t.tipo);
+      const badgeClass = t.tipo === "eletrico" ? "eletrico" : "combustao";
+      const badgeLabel = t.tipo === "eletrico" ? "Eletrico" : "Combustao";
+
+      container.innerHTML += `
+        <article class="card">
+          <h2>${t.id}</h2>
+          <span class="badge ${badgeClass}">${badgeLabel}</span>
+          <div class="meta">
+            <div>Consumo: <strong>${d.consumo}</strong></div>
+            <div>Emissao: <strong>${d.emissao}</strong></div>
+            <div class="status">Status: ${d.status}</div>
+            <div>Melhor horario carga/descarga: <strong>${d.horario}</strong></div>
+          </div>
+        </article>
+      `;
+    });
+  </script>
+</body>
+</html>
